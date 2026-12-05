@@ -1,65 +1,101 @@
-# kalaam-tui
+# Kalaam
 
-A terminal UI for Kalaam, the SmartLang compiler in `../kalaam`. It runs the real
-compiler (linked as a library, unmodified) and shows every phase beside the
-source, with the source following whatever you select.
+**A compiler front-end for SmartLang, written in Rust.**
 
-![overview](screenshots/overview-errors.png)
+CS426 Compiler Construction · BSCS23117
 
-| Key | View |
-|---|---|
-| `1` Overview | the four phases as a pipeline with counts and status, token categories, diagnostics per phase, every function with its signature and TAC size |
-| `2` Tokens | full token table (#, line:col, category, lexeme, kind); the selected token is highlighted in the source |
-| `3` Parse tree | the parse tree as a foldable outline; selecting a node highlights the exact source it covers |
-| `4` Symbols | every scope, nested under its parent, with name, kind, type, const, line and info; selecting a symbol highlights its declaration |
-| `5` TAC | three-address code grouped by function; the temporaries and labels on the cursor row light up wherever they are used |
-| `6` Diagnostics | lexical, syntax and semantic errors in source order, printed like rustc with carets under the problem |
+SmartLang is a small, statically typed imperative language whose keywords are Roman Urdu, borrowed from the vocabulary of qawwali. A function is a `kalaam`, it returns a `nazrana`, constants are `atal`, and truth is `haq` or `batil`. Kalaam takes a SmartLang source file through lexical, syntax and semantic analysis and produces three-address code. It is written in plain Rust with no external crates.
 
-The source pane colours code from the compiler's own tokens, marks error lines
-in the gutter in the colour of their phase, and underlines the offending text.
+![Kalaam TUI overview](screenshots/tui-overview.png)
 
-The file is watched: save it in any editor and the TUI recompiles immediately.
+## Example
 
-## Run
+```text
+atal adad HADD = 10;
 
-Needs Rust 1.85 or newer (tested with 1.85.1 and 1.97). From this folder:
+kalaam kasr aadha(adad n) {
+    kasr nateeja = n / 2.0;
+    nazrana nateeja;
+}
 
-```sh
-cargo run --release -- ../kalaam/samples/invalid.sl
+kalaam adad main() {
+    adad jama = 0;
+    dor (adad i = 1; i <= HADD; i = i + 1) {
+        jama = jama + i;
+    }
+
+    haqeeqat bara = haq;
+    jab_tak (jama > 20 && bara) {
+        jama = jama - 5;
+    }
+
+    agar (jama == 20) {
+        jama = 1;
+    } warna {
+        jama = 0;
+    }
+
+    kasr hissa = aadha(jama);
+    nazrana jama;
+}
 ```
 
-With no argument it opens `../kalaam/samples/valid.sl`. The first build
-downloads `ratatui` 0.29 and its dependencies (pinned in Cargo.lock to versions that build on Rust 1.85); the
-compiler itself still has no dependencies.
+This program compiles with no errors.
 
-### Light or dark terminal
+## Language at a glance
 
-There are two palettes. Press `t` to switch (the choice is remembered in
-`~/.kalaam-tui-theme`), or start with `--light` / `--dark`, or set
-`KALAAM_THEME=light`. With nothing set it follows `$COLORFGBG` when the
-terminal provides it, otherwise dark.
-
-![light](screenshots/light-overview.png)
-
-Use a terminal with true colour: Windows Terminal, iTerm2, WezTerm, Kitty,
-Alacritty, GNOME Terminal and the VS Code terminal all work. The old Windows
-console (`cmd.exe` outside Windows Terminal) shows approximate colours.
-
-## Keys
-
-| Keys | Action |
+| Feature | Syntax |
 |---|---|
-| `1`–`6`, `Tab`, `[` `]` | switch view |
-| `↑` `↓` / `j` `k`, `PgUp` `PgDn`, `g` `G` | move the cursor (the source follows) |
-| `J` `K` or mouse wheel over the source | scroll the source by itself |
-| click | select a row or a tab |
-| `Enter` / `Space`, `←` `→` / `h` `l` | parse tree: fold, unfold, go to parent |
-| `E` / `C` | parse tree: expand all / collapse to top level |
-| `e` | open the file in `$EDITOR` (at the selected line), recompile on exit |
-| `n` / `p` | next / previous `.sl` file in the same folder |
-| `r` | recompile now |
-| `s` | hide or show the source pane |
-| `t` | light / dark theme |
-| `?` | help · `q` or `Esc` quits |
+| Types | `adad` (int), `kasr` (float), `harf` (char), `haqeeqat` (bool) |
+| Variables and constants | `adad x = 5;` · `atal kasr PI = 3.14;` |
+| Arithmetic | `+ - * / %`, unary `-`, parentheses |
+| Logic and comparison | `&& \|\| !` · `< <= > >= == !=` · `haq`, `batil` |
+| Conditionals | `agar (...) { } warna agar (...) { } warna { }` |
+| Loops | `jab_tak (cond) { }` · `dor (init; cond; update) { }` |
+| Functions | `kalaam adad naam(adad a, kasr b) { ... nazrana expr; }` |
 
-Screenshots of every view are in `screenshots/`.
+## Compiler phases
+
+| Phase | Module | What it does |
+|---|---|---|
+| Lexical analysis | `lexer.rs`, `token.rs` | Classifies tokens and reports invalid characters with line and column |
+| Syntax analysis | `parser.rs`, `ast.rs` | LL(1) recursive descent; builds the parse tree and AST; recovers from errors |
+| Semantic analysis | `symbol_table.rs`, `semantic.rs` | Scoped symbol tables, type checking, function and constant rules |
+| Code generation | `tac.rs` | Emits three-address code with temporaries and labels |
+
+All errors are collected in one run and reported in formal Roman Urdu, for example `Maanvi Ghalti, satar 12, khana 5: ...`.
+
+## Getting started
+
+Requires Rust 1.85 or newer.
+
+```sh
+cargo run -- samples/valid.sl      # compiles cleanly
+cargo run -- samples/invalid.sl    # reports 23 errors across all phases
+cargo run -- samples/qawwali.sl    # short example
+cargo test                         # 17 tests
+```
+
+For each file the compiler prints the token table, parse tree, symbol tables, error report and three-address code.
+
+## Project layout
+
+```text
+kalaam/
+├── src/            compiler source (one module per phase, plus main.rs)
+├── tests/          automated tests
+├── samples/        valid.sl, invalid.sl, qawwali.sl
+├── screenshots/    TUI screenshot
+├── report_assets/  figures for the report
+├── REPORT.md       technical report
+└── REPORT.docx     technical report (Word)
+```
+
+## Terminal UI
+
+`kalaam-tui` is an optional companion that shows every phase side by side with the source and recompiles on save. Place it next to this folder and run:
+
+```sh
+cd ../kalaam-tui
+cargo run --release -- ../kalaam/samples/valid.sl
+```
