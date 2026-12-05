@@ -4,7 +4,7 @@
 
 CS426 Compiler Construction · Emad Sohail (BSCS23117), Mohammad Abdullah (BSCS23202), Mehar Ali (BSCS23087)
 
-SmartLang is a small, statically typed imperative language whose keywords are Roman Urdu, borrowed from the vocabulary of qawwali. A function is a `kalaam`, it returns a `nazrana`, constants are `atal`, and truth is `haq` or `batil`. Kalaam takes a SmartLang source file through lexical, syntax and semantic analysis and produces three-address code. It is written in plain Rust with no external crates.
+SmartLang is a small, statically typed imperative language whose keywords are Roman Urdu, borrowed from the vocabulary of qawwali. A function is a `kalaam`, it returns a `nazrana`, constants are `atal`, and truth is `haq` or `batil`. Kalaam takes a SmartLang source file through lexical, syntax and semantic analysis and produces three-address code. The four compiler phases are written in plain Rust using only the standard library; the terminal UI that shows them is built with [ratatui](https://ratatui.rs).
 
 ![Kalaam TUI overview](screenshots/tui-overview.png)
 
@@ -67,23 +67,56 @@ All errors are collected in one run and reported in formal Roman Urdu, for examp
 
 ## Getting started
 
-Requires Rust 1.85 or newer.
+Requires Rust 1.85 or newer. The first build downloads `ratatui` and its dependencies (pinned in `Cargo.lock`).
 
 ```sh
-cargo run -- samples/valid.sl      # compiles cleanly
-cargo run -- samples/invalid.sl    # reports 23 errors across all phases
-cargo run -- samples/qawwali.sl    # short example
-cargo test                         # 17 tests
+cargo run --release -- samples/valid.sl              # opens the terminal UI
+cargo run --release -- --print samples/valid.sl      # prints every phase as plain text
+cargo run --release -- --print samples/invalid.sl    # reports 23 errors across all phases
+cargo test                                           # 17 tests
 ```
 
-For each file the compiler prints the token table, parse tree, symbol tables, error report and three-address code.
+With no file it opens `samples/valid.sl`. When the output is piped or redirected (for example `cargo run -- samples/valid.sl > out.txt`) the plain-text report is printed instead of the UI. The report contains the token table, parse tree, symbol tables, error report and three-address code.
+
+## Terminal UI
+
+The UI shows the source on one side and the compiler phases on the other, and recompiles whenever the file is saved.
+
+| Key | View |
+|---|---|
+| `1` Overview | the four phases as a pipeline with counts and status, and the errors of each phase |
+| `2` Tokens | the token table; the selected token is highlighted in the source |
+| `3` Parse tree | a foldable parse tree; the selected node highlights the source it covers |
+| `4` Symbols | every scope with its symbols; the selected symbol highlights its declaration |
+| `5` TAC | three-address code grouped by function |
+| `6` Diagnostics | lexical, syntax and semantic errors in source order, with carets under the problem |
+
+| Keys | Action |
+|---|---|
+| `1`–`6`, `Tab` | switch view |
+| `↑` `↓` / `j` `k`, `PgUp` `PgDn` | move the cursor (the source follows) |
+| `Enter` / `Space`, `←` `→` | parse tree: fold, unfold, go to parent |
+| `e` | open the file in `$EDITOR`, recompile on exit |
+| `n` / `p` | next / previous `.sl` file in the same folder |
+| `s` | hide or show the source pane |
+| `t` | light / dark theme (also `--light` / `--dark`) |
+| `?` | help · `q` or `Esc` quits |
+
+Use a terminal with true colour (Windows Terminal, iTerm2, GNOME Terminal, the VS Code terminal and similar).
 
 ## Project layout
 
 ```text
 kalaam/
-├── src/            compiler source (one module per phase, plus main.rs)
-├── tui/            terminal UI (separate crate that uses the compiler as a library)
+├── src/
+│   ├── lexer.rs, token.rs           lexical analysis
+│   ├── parser.rs, ast.rs            syntax analysis
+│   ├── symbol_table.rs, semantic.rs semantic analysis
+│   ├── tac.rs                       three-address code
+│   ├── lib.rs                       the compiler as a library
+│   ├── main.rs                      entry point: terminal UI or --print
+│   ├── tui.rs                       terminal UI
+│   └── print.rs                     plain-text report
 ├── tests/          automated tests
 ├── samples/        valid.sl, invalid.sl, qawwali.sl
 ├── screenshots/    TUI screenshot
@@ -91,13 +124,4 @@ kalaam/
 ├── REPORT.md       technical report
 ├── REPORT.docx     technical report (Word)
 └── REPORT.pdf      technical report (PDF)
-```
-
-## Terminal UI
-
-`kalaam-tui` is an optional companion that shows every phase side by side with the source and recompiles on save. Run it from its folder:
-
-```sh
-cd tui
-cargo run --release -- ../samples/valid.sl
 ```

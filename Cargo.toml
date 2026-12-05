@@ -3,6 +3,7 @@ name = "kalaam"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Kalaam: a compiler front-end for SmartLang, the qawwali-flavoured Roman Urdu language"
+description = "Kalaam: a compiler front-end for SmartLang, with a terminal UI that shows every phase"
 
 [dependencies]
+ratatui = "0.29"

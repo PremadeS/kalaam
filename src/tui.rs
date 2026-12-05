@@ -1625,7 +1625,7 @@ fn count_desc(nodes: &[TNode], id: usize) -> usize {
 
 fn theme_file() -> Option<PathBuf> {
     let home = std::env::var_os("HOME").or_else(|| std::env::var_os("USERPROFILE"))?;
-    Some(PathBuf::from(home).join(".kalaam-tui-theme"))
+    Some(PathBuf::from(home).join(".kalaam-theme"))
 }
 
 fn pick_theme(args: &[String]) -> bool {
@@ -1649,25 +1649,14 @@ fn pick_theme(args: &[String]) -> bool {
     false
 }
 
-fn main() {
-    let args: Vec<String> = std::env::args().skip(1).collect();
-    LIGHT.store(pick_theme(&args), std::sync::atomic::Ordering::Relaxed);
-    let path = match args.iter().find(|a| !a.starts_with("--")) {
-        Some(p) => PathBuf::from(p),
-        None => {
-            let dir = PathBuf::from(env!("CARGO_MANIFEST_DIR"));
-            ["../samples/valid.sl", "../kalaam/samples/valid.sl"]
-                .iter()
-                .map(|rel| dir.join(rel))
-                .find(|p| p.exists())
-                .unwrap_or_else(|| PathBuf::from("samples/valid.sl"))
-        }
-    };
+/// Opens the interactive view for `path` and blocks until the user quits.
+pub fn start(path: PathBuf, args: &[String]) {
+    LIGHT.store(pick_theme(args), std::sync::atomic::Ordering::Relaxed);
     let analysis = match Analysis::load(&path) {
         Ok(a) => a,
         Err(e) => {
-            eprintln!("kalaam-tui: {}", e);
-            eprintln!("usage: kalaam-tui [--light | --dark] <file.sl>");
+            eprintln!("kalaam: {}", e);
+            eprintln!("{}", crate::USAGE);
             std::process::exit(1);
         }
     };
@@ -1678,7 +1667,7 @@ fn main() {
     let _ = execute!(stdout(), DisableMouseCapture);
     ratatui::restore();
     if let Err(e) = res {
-        eprintln!("kalaam-tui: {}", e);
+        eprintln!("kalaam: {}", e);
     }
 }
 

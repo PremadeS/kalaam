@@ -5,7 +5,7 @@
 Emad Sohail (BSCS23117)  
 Mohammad Abdullah (BSCS23202)  
 Mehar Ali (BSCS23087)  
-**Project:** Kalaam (Rust, no external crates)
+**Project:** Kalaam (Rust, with a terminal UI)
 
 ---
 
@@ -15,7 +15,7 @@ Mehar Ali (BSCS23087)
 
 ## 2. Abstract
 
-For this project we built the front-end of a compiler for SmartLang, a small typed language given in the course spec. The compiler is called Kalaam and is written in Rust using only the standard library. It has four phases: a lexer, a recursive descent parser that builds a parse tree, a semantic checker with scoped symbol tables, and a generator for three-address code (TAC). We wrote all keywords in Roman Urdu, taken from qawwali words. For example a function starts with `kalaam` and returns with `nazrana`. Error messages are also in Roman Urdu. The compiler finds all errors in one run instead of stopping at the first one. We tested it with 17 automated tests and three sample programs. The valid program compiles with no errors, and the invalid program reports all 23 errors that we planted in it.
+For this project we built the front-end of a compiler for SmartLang, a small typed language given in the course spec. The compiler is called Kalaam and is written in Rust. The compiler phases use only the standard library. It has four phases: a lexer, a recursive descent parser that builds a parse tree, a semantic checker with scoped symbol tables, and a generator for three-address code (TAC). A terminal UI shows the output of every phase next to the source code. We wrote all keywords in Roman Urdu, taken from qawwali words. For example a function starts with `kalaam` and returns with `nazrana`. Error messages are also in Roman Urdu. The compiler finds all errors in one run instead of stopping at the first one. We tested it with 17 automated tests and three sample programs. The valid program compiles with no errors, and the invalid program reports all 23 errors that we planted in it.
 
 ## 3. Background
 
@@ -78,7 +78,7 @@ kalaam adad main() {
 
 ### 5.1 Architecture
 
-The source file goes through the four phases in order. Each phase collects its errors in a list and passes its output to the next phase. At the end `main.rs` prints the tokens, parse tree, symbol tables, all errors and the TAC.
+The source file goes through the four phases in order. Each phase collects its errors in a list and passes its output to the next phase. At the end `main.rs` shows the tokens, parse tree, symbol tables, all errors and the TAC, either in a terminal UI or, with `--print`, as plain text.
 
 ![Figure 1. Kalaam compiler pipeline](report_assets/pipeline.png)
 
@@ -198,7 +198,7 @@ All outputs below are real output from running the compiler. To keep the report 
 
 ### 8.1 Valid program
 
-Running `cargo run -- samples/valid.sl` gives 0 errors. The program has 316 tokens, 13 scopes and produces 94 TAC instructions.
+Running `cargo run -- --print samples/valid.sl` gives 0 errors. The program has 316 tokens, 13 scopes and produces 94 TAC instructions.
 
 ```text
 lines:            70
@@ -307,7 +307,7 @@ The global scope and the scope of `jhoom`:
 
 ### 8.5 Error report
 
-Running `cargo run -- samples/invalid.sl` reports every planted error in one run:
+Running `cargo run -- --print samples/invalid.sl` reports every planted error in one run:
 
 ```text
 Lafzi Ghalti, satar 2, khana 1: ajnabi harf '@' is zabaan ka hissa nahi (mila: '@')
