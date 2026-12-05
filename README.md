@@ -2,7 +2,7 @@
 
 **A compiler front-end for SmartLang, written in Rust.**
 
-CS426 Compiler Construction · BSCS23117
+CS426 Compiler Construction · Emad Sohail (BSCS23117), Mohammad Abdullah (BSCS23202), Mehar Ali (BSCS23087)
 
 SmartLang is a small, statically typed imperative language whose keywords are Roman Urdu, borrowed from the vocabulary of qawwali. A function is a `kalaam`, it returns a `nazrana`, constants are `atal`, and truth is `haq` or `batil`. Kalaam takes a SmartLang source file through lexical, syntax and semantic analysis and produces three-address code. It is written in plain Rust with no external crates.
 
@@ -83,19 +83,21 @@ For each file the compiler prints the token table, parse tree, symbol tables, er
 ```text
 kalaam/
 ├── src/            compiler source (one module per phase, plus main.rs)
+├── tui/            terminal UI (separate crate that uses the compiler as a library)
 ├── tests/          automated tests
 ├── samples/        valid.sl, invalid.sl, qawwali.sl
 ├── screenshots/    TUI screenshot
 ├── report_assets/  figures for the report
 ├── REPORT.md       technical report
-└── REPORT.docx     technical report (Word)
+├── REPORT.docx     technical report (Word)
+└── REPORT.pdf      technical report (PDF)
 ```
 
 ## Terminal UI
 
-`kalaam-tui` is an optional companion that shows every phase side by side with the source and recompiles on save. Place it next to this folder and run:
+`kalaam-tui` is an optional companion that shows every phase side by side with the source and recompiles on save. Run it from its folder:
 
 ```sh
-cd ../kalaam-tui
-cargo run --release -- ../kalaam/samples/valid.sl
+cd tui
+cargo run --release -- ../samples/valid.sl
 ```

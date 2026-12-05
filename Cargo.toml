@@ -1,17 +1,8 @@
 [package]
-name = "kalaam-tui"
+name = "kalaam"
 version = "0.1.0"
 edition = "2024"
 rust-version = "1.85"
-description = "Terminal UI that visualises every phase of the Kalaam compiler for SmartLang"
-
-[[bin]]
-name = "kalaam-tui"
-path = "src/main.rs"
+description = "Kalaam: a compiler front-end for SmartLang, the qawwali-flavoured Roman Urdu language"
 
 [dependencies]
-kalaam = { path = "../kalaam" }
-ratatui = "0.29"
-
-[profile.release]
-opt-level = 3
